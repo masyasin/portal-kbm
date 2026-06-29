@@ -1,0 +1,417 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model User {
+  id                   String            @id @default(cuid())
+  name                 String
+  email                String            @unique
+  password             String
+  avatar               String?
+  // profil mahasiswa
+  nim                  String?           @unique
+  jurusan              String?
+  angkatan             String?
+  status               UserStatus        @default(ACTIVE)
+  memberships          Membership[]
+  communityMemberships CommunityMember[]
+  posts                Post[]
+  aspirations          Aspiration[]
+  notifications        Notification[]
+  createdAt            DateTime          @default(now())
+}
+
+model Student {
+  id       String  @id @default(cuid())
+  nim      String  @unique
+  name     String
+  jurusan  String
+  fakultas String
+  angkatan String
+  active   Boolean @default(true)
+}
+
+model Organization {
+  id               String            @id @default(cuid())
+  type             OrgType
+  name             String
+  slug             String            @unique // = subdomain
+  parentId         String?
+  parent           Organization?     @relation("OrgTree", fields: [parentId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  children         Organization[]    @relation("OrgTree")
+  logo             String?
+  description      String?           @db.Text
+  vision           String?           @db.Text
+  mission          String?           @db.Text
+  contact          Json? // email, telp, alamat
+  social           Json? // ig, tiktok, youtube, wa, telegram
+  themeColor       String?
+  active           Boolean           @default(true)
+  memberships      Membership[]
+  communityMembers CommunityMember[]
+  posts            Post[]
+  events           Event[]
+  aspirations      Aspiration[]
+  documents        Document[]
+  galleryItems     GalleryItem[]
+  workPrograms     WorkProgram[]
+  budgetsSubmitted Budget[]          @relation("BudgetSubmitter")
+  budgetsToRatify  Budget[]          @relation("BudgetRatifier")
+  certificates     Certificate[]
+  integration      Integration?
+}
+
+model Membership {
+  id       String       @id @default(cuid())
+  userId   String
+  orgId    String
+  role     OrgRole // SUPER_ADMIN, ORG_ADMIN, ORG_EDITOR, PAE, PAL, KPU, MEMBER, ...
+  position String? // jabatan: Ketua, Sekretaris, dll.
+  user     User         @relation(fields: [userId], references: [id])
+  org      Organization @relation(fields: [orgId], references: [id])
+
+  @@unique([userId, orgId, role])
+}
+
+enum OrgType {
+  BEM_UNIVERSITAS
+  DEMA_UNIVERSITAS
+  FAKULTAS
+  JURUSAN
+  BEM_FAKULTAS
+  DEMA_FAKULTAS
+  HMJ
+  UKM
+  KPU_MAHASISWA
+  PANWASLU_MAHASISWA
+  ALUMNI
+  KOMUNITAS
+}
+
+enum OrgRole {
+  SUPER_ADMIN
+  ORG_ADMIN
+  ORG_EDITOR
+  REVIEWER
+  PAE
+  PAL
+  KPU
+  PANWASLU
+  MEMBER
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  PENDING
+}
+
+// Fase 6 (E-Voting) — entitas kritis (rahasia + anti-dobel)
+model Election {
+  id          String         @id @default(cuid())
+  title       String
+  scopeType   OrgType // lingkup: univ/fakultas/jurusan
+  scopeId     String?
+  organizerId String // KPU yang menyelenggarakan
+  opensAt     DateTime
+  closesAt    DateTime
+  status      ElectionStatus @default(DRAFT)
+  candidates  Candidate[]
+}
+
+model Candidate {
+  id         String   @id @default(cuid())
+  electionId String
+  photo      String?
+  name       String
+  vision     String?  @db.Text
+  election   Election @relation(fields: [electionId], references: [id])
+}
+
+// PISAH identitas dari suara:
+model VoterStatus {
+  electionId String
+  voterId    String // userId
+  hasVoted   Boolean   @default(false)
+  votedAt    DateTime?
+
+  @@id([electionId, voterId])
+}
+
+model Ballot {
+  id          String   @id @default(cuid())
+  electionId  String
+  candidateId String
+  castAt      DateTime @default(now())
+  ballotHash  String? // hash berantai (integritas)
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String
+  action    String
+  meta      Json?
+  createdAt DateTime @default(now())
+}
+
+enum ElectionStatus {
+  DRAFT
+  SCHEDULED
+  OPEN
+  CLOSED
+  ANNOUNCED
+}
+
+model Post {
+  id             String       @id @default(cuid())
+  title          String
+  slug           String       @unique
+  content        String       @db.Text
+  coverImage     String?
+  type           PostType
+  status         PostStatus   @default(DRAFT)
+  rejectReason   String?      @db.Text
+  authorId       String
+  author         User         @relation(fields: [authorId], references: [id])
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
+
+model Event {
+  id             String       @id @default(cuid())
+  title          String
+  description    String?      @db.Text
+  date           DateTime
+  location       String
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  createdAt      DateTime     @default(now())
+}
+
+enum PostType {
+  NEWS
+  BLOG
+}
+
+enum PostStatus {
+  DRAFT
+  PENDING_REVIEW
+  PUBLISHED
+  REJECTED
+}
+
+model Aspiration {
+  id             String           @id @default(cuid())
+  subject        String
+  content        String           @db.Text
+  isAnonymous    Boolean          @default(false)
+  status         AspirationStatus @default(SUBMITTED)
+  response       String?          @db.Text
+  userId         String?
+  user           User?            @relation(fields: [userId], references: [id])
+  organizationId String
+  organization   Organization     @relation(fields: [organizationId], references: [id])
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+}
+
+enum AspirationStatus {
+  SUBMITTED
+  READ
+  IN_PROGRESS
+  RESPONDED
+  CLOSED
+}
+
+model CommunityMember {
+  id          String       @id @default(cuid())
+  userId      String
+  communityId String // orgId dengan type KOMUNITAS
+  status      MemberStatus @default(PENDING)
+  joinedAt    DateTime?
+  createdAt   DateTime     @default(now())
+
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  community Organization @relation(fields: [communityId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, communityId])
+}
+
+enum MemberStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+// Download Center — repositori berkas berkategori per organisasi
+model Document {
+  id             String       @id @default(cuid())
+  title          String
+  description    String?      @db.Text
+  fileUrl        String
+  fileType       String? // pdf, docx, xlsx, dll.
+  fileSize       String? // mis. "2.4 MB"
+  category       String       @default("Umum")
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  uploadedById   String?
+  createdAt      DateTime     @default(now())
+
+  @@index([organizationId])
+}
+
+// Galeri — dokumentasi foto kegiatan per organisasi
+model GalleryItem {
+  id             String       @id @default(cuid())
+  imageUrl       String
+  caption        String?
+  album          String? // pengelompokan album (opsional)
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdAt      DateTime     @default(now())
+
+  @@index([organizationId])
+}
+
+// Program Kerja — transparansi proker per organisasi
+model WorkProgram {
+  id             String            @id @default(cuid())
+  title          String
+  description    String?           @db.Text
+  status         WorkProgramStatus @default(PLANNED)
+  period         String? // mis. "2025/2026" atau "Triwulan I"
+  budget         String? // ringkasan anggaran (opsional, transparansi)
+  organizationId String
+  organization   Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdAt      DateTime          @default(now())
+
+  @@index([organizationId])
+}
+
+enum WorkProgramStatus {
+  PLANNED
+  ONGOING
+  DONE
+  CANCELLED
+}
+
+// Anggaran PAE/PAL (tata kelola ala APBN) — KONSEP 4.6
+model Budget {
+  id                     String       @id @default(cuid())
+  title                  String
+  period                 String? // mis. "2025/2026"
+  description            String?      @db.Text
+  totalAmount            Int          @default(0) // total nominal (rupiah), dihitung dari items
+  status                 BudgetStatus @default(DRAFT)
+  note                   String?      @db.Text // catatan revisi/penolakan/pengesahan oleh PAL
+  organizationId         String // pengaju (org eksekutif: BEM/HMJ/UKM)
+  organization           Organization @relation("BudgetSubmitter", fields: [organizationId], references: [id], onDelete: Cascade)
+  ratifierOrganizationId String // DEMA yang berwenang mengesahkan
+  ratifier               Organization @relation("BudgetRatifier", fields: [ratifierOrganizationId], references: [id], onDelete: Restrict)
+  createdById            String?
+  items                  BudgetItem[]
+  createdAt              DateTime     @default(now())
+  updatedAt              DateTime     @updatedAt
+
+  @@index([organizationId])
+  @@index([ratifierOrganizationId])
+}
+
+model BudgetItem {
+  id        String @id @default(cuid())
+  budgetId  String
+  budget    Budget @relation(fields: [budgetId], references: [id], onDelete: Cascade)
+  name      String
+  qty       Int    @default(1)
+  unitPrice Int    @default(0)
+  amount    Int    @default(0) // qty * unitPrice
+
+  @@index([budgetId])
+}
+
+enum BudgetStatus {
+  DRAFT
+  DIAJUKAN
+  REVISI
+  DISAHKAN
+  DITOLAK
+}
+
+// E-Certificate — sertifikat terverifikasi kode/QR publik — KONSEP 4.4
+model Certificate {
+  id              String       @id @default(cuid())
+  code            String       @unique // kode verifikasi publik
+  recipientName   String
+  recipientNim    String?
+  recipientUserId String?
+  title           String // nama kegiatan/pelatihan
+  role            String? // peran: Peserta/Panitia/Pemateri
+  description     String?      @db.Text
+  eventDate       DateTime?
+  organizationId  String
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  issuedById      String?
+  issuedAt        DateTime     @default(now())
+
+  @@index([recipientNim])
+  @@index([recipientUserId])
+  @@index([organizationId])
+}
+
+// Alumni — direktori + pendaftaran mandiri + verifikasi
+model Alumni {
+  id             String   @id @default(cuid())
+  userId         String?  @unique
+  name           String
+  nim            String?
+  jurusan        String?
+  angkatan       String?
+  graduationYear String?
+  currentJob     String?
+  company        String?
+  bio            String?  @db.Text
+  photo          String?
+  linkedin       String?
+  email          String?
+  verified       Boolean  @default(false)
+  createdAt      DateTime @default(now())
+
+  @@index([verified])
+}
+
+// Integrasi per organisasi (Telegram/Email broadcast) — KONSEP modul 9
+model Integration {
+  id               String       @id @default(cuid())
+  organizationId   String       @unique
+  organization     Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  telegramEnabled  Boolean      @default(false)
+  telegramBotToken String?
+  telegramChatId   String?
+  emailEnabled     Boolean      @default(false)
+  notifyEmail      String? // alamat tujuan notifikasi email
+  updatedAt        DateTime     @updatedAt
+}
+
+// Notifikasi in-app per pengguna
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  body      String?  @db.Text
+  link      String? // tautan tujuan saat diklik (mis. /dashboard/review)
+  type      String   @default("INFO") // INFO, REVIEW, COMMUNITY, ELECTION, dll.
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, read])
+}

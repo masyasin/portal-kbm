@@ -1,26 +1,278 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-sans);
   --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-jakarta), var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* ═══════════════════════════════════════════════════════════
+   LIGHT MODE (DEFAULT) — Identitas Visual Raharja
+   Primary: #007943 (hijau Raharja resmi dari raharja.ac.id)
+   Gold:    #E8A020 (emas aksen logo)
+   ═══════════════════════════════════════════════════════════ */
+:root {
+  /* Surfaces — putih bersih (light, minimalis) */
+  --background: oklch(0.99 0.002 120);
+  --foreground: oklch(0.18 0.015 150);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.18 0.015 150);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.18 0.015 150);
+
+  /* Primary — Hijau Raharja #007943 */
+  --primary: oklch(0.47 0.145 155);
+  --primary-foreground: oklch(0.99 0.002 120);
+
+  /* Secondary — Emas Raharja #E8A020 */
+  --secondary: oklch(0.77 0.155 72);
+  --secondary-foreground: oklch(0.18 0.015 150);
+
+  /* Muted */
+  --muted: oklch(0.96 0.008 150);
+  --muted-foreground: oklch(0.48 0.025 150);
+
+  /* Accent — hijau muda (tint of primary) */
+  --accent: oklch(0.93 0.04 155);
+  --accent-foreground: oklch(0.28 0.1 155);
+
+  /* Danger */
+  --destructive: oklch(0.58 0.2 29);
+
+  /* Borders */
+  --border: oklch(0.88 0.012 150);
+  --input: oklch(0.88 0.012 150);
+  --ring: oklch(0.47 0.145 155);
+  --radius: 0.75rem;
+
+  /* Charts */
+  --chart-1: oklch(0.47 0.145 155);
+  --chart-2: oklch(0.77 0.155 72);
+  --chart-3: oklch(0.6 0.12 200);
+  --chart-4: oklch(0.65 0.15 30);
+  --chart-5: oklch(0.55 0.18 290);
+
+  /* Sidebar — light warm white */
+  --sidebar: oklch(0.97 0.008 150);
+  --sidebar-foreground: oklch(0.22 0.02 150);
+  --sidebar-primary: oklch(0.47 0.145 155);
+  --sidebar-primary-foreground: oklch(0.99 0.002 120);
+  --sidebar-accent: oklch(0.92 0.04 155);
+  --sidebar-accent-foreground: oklch(0.28 0.1 155);
+  --sidebar-border: oklch(0.88 0.012 150);
+  --sidebar-ring: oklch(0.47 0.145 155);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   DARK MODE — Opsional (dashboard / user preference)
+   ═══════════════════════════════════════════════════════════ */
+.dark {
+  --background: oklch(0.13 0.012 155);
+  --foreground: oklch(0.96 0.005 150);
+  --card: oklch(0.17 0.018 155);
+  --card-foreground: oklch(0.96 0.005 150);
+  --popover: oklch(0.17 0.018 155);
+  --popover-foreground: oklch(0.96 0.005 150);
+
+  /* Primary — hijau lebih cerah di dark bg */
+  --primary: oklch(0.58 0.165 155);
+  --primary-foreground: oklch(0.13 0.012 155);
+
+  /* Secondary — emas */
+  --secondary: oklch(0.78 0.155 72);
+  --secondary-foreground: oklch(0.13 0.012 155);
+
+  --muted: oklch(0.21 0.02 155);
+  --muted-foreground: oklch(0.68 0.02 150);
+  --accent: oklch(0.26 0.065 155);
+  --accent-foreground: oklch(0.85 0.09 155);
+  --destructive: oklch(0.5 0.18 29);
+  --border: oklch(0.26 0.022 155);
+  --input: oklch(0.26 0.022 155);
+  --ring: oklch(0.58 0.165 155);
+
+  --chart-1: oklch(0.58 0.165 155);
+  --chart-2: oklch(0.78 0.155 72);
+  --chart-3: oklch(0.65 0.12 200);
+  --chart-4: oklch(0.7 0.15 30);
+  --chart-5: oklch(0.6 0.18 290);
+
+  /* Sidebar dark */
+  --sidebar: oklch(0.17 0.018 155);
+  --sidebar-foreground: oklch(0.96 0.005 150);
+  --sidebar-primary: oklch(0.58 0.165 155);
+  --sidebar-primary-foreground: oklch(0.13 0.012 155);
+  --sidebar-accent: oklch(0.26 0.065 155);
+  --sidebar-accent-foreground: oklch(0.85 0.09 155);
+  --sidebar-border: oklch(0.26 0.022 155 / 60%);
+  --sidebar-ring: oklch(0.58 0.165 155);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ═══════════════════════════════════════════════════════════
+   AURORA PREMIUM — utilitas presentasi (hijau-emas Raharja)
+   Teknik: mesh radial-gradient + blur besar + drift lambat.
+   Catatan a11y: animasi otomatis OFF saat prefers-reduced-motion.
+   ═══════════════════════════════════════════════════════════ */
+
+@keyframes aurora-drift {
+  0%   { transform: translate3d(-4%, -2%, 0) scale(1.05) rotate(0deg); }
+  50%  { transform: translate3d(4%, 3%, 0)   scale(1.18) rotate(8deg); }
+  100% { transform: translate3d(-2%, 2%, 0)  scale(1.08) rotate(-6deg); }
+}
+
+/* Aurora lembut untuk section terang (di atas putih gading) */
+.aurora-bg { position: relative; isolation: isolate; }
+.aurora-bg::before {
+  content: "";
+  position: absolute;
+  inset: -25%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(40% 50% at 15% 20%, rgba(0, 121, 67, 0.18), transparent 70%),
+    radial-gradient(35% 45% at 85% 15%, rgba(232, 160, 32, 0.16), transparent 70%),
+    radial-gradient(45% 50% at 78% 80%, rgba(16, 185, 129, 0.16), transparent 70%),
+    radial-gradient(40% 45% at 25% 88%, rgba(0, 121, 67, 0.12), transparent 70%);
+  filter: blur(60px) saturate(1.2);
+  animation: aurora-drift 22s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+/* Aurora untuk hero gelap — blend 'screen' agar bercahaya di atas gambar */
+.aurora-hero { position: relative; }
+.aurora-hero::before {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  pointer-events: none;
+  background:
+    radial-gradient(40% 50% at 12% 30%, rgba(0, 165, 95, 0.55), transparent 65%),
+    radial-gradient(38% 45% at 86% 22%, rgba(232, 160, 32, 0.42), transparent 65%),
+    radial-gradient(48% 52% at 80% 82%, rgba(20, 210, 150, 0.42), transparent 65%);
+  mix-blend-mode: screen;
+  filter: blur(72px) saturate(1.25);
+  opacity: 0.75;
+  animation: aurora-drift 26s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+/* Teks gradient hijau → emerald → emas */
+.text-aurora {
+  background-image: linear-gradient(100deg, #007943, #10b981, #e8a020);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Kaca premium (light mode) */
+.glass-card {
+  background: rgba(255, 255, 255, 0.62);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow:
+    0 8px 32px -10px rgba(0, 121, 67, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+.dark .glass-card {
+  background: rgba(23, 33, 28, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    0 8px 32px -10px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* Border gradient tipis (teknik mask) */
+.gradient-border { position: relative; }
+.gradient-border::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(0, 121, 67, 0.55), rgba(232, 160, 32, 0.45), rgba(16, 185, 129, 0.3));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Cahaya brand */
+.glow-primary { box-shadow: 0 14px 48px -12px rgba(0, 121, 67, 0.45); }
+.glow-gold    { box-shadow: 0 14px 48px -12px rgba(232, 160, 32, 0.42); }
+
+/* Dark mode: aurora harus BERCAHAYA (screen blend) agar tidak kusam di latar gelap */
+.dark .aurora-bg::before {
+  background:
+    radial-gradient(40% 50% at 15% 20%, rgba(0, 165, 95, 0.30), transparent 70%),
+    radial-gradient(35% 45% at 85% 15%, rgba(232, 160, 32, 0.22), transparent 70%),
+    radial-gradient(45% 50% at 78% 80%, rgba(20, 210, 150, 0.22), transparent 70%),
+    radial-gradient(40% 45% at 25% 88%, rgba(0, 165, 95, 0.18), transparent 70%);
+  mix-blend-mode: screen;
+  filter: blur(64px) saturate(1.15);
+}
+
+/* Teks gradient sedikit lebih cerah di dark agar kontras terjaga */
+.dark .text-aurora {
+  background-image: linear-gradient(100deg, #34d399, #5eead4, #fbbf24);
+}
+
+/* Hormati preferensi reduce-motion */
+@media (prefers-reduced-motion: reduce) {
+  .aurora-bg::before,
+  .aurora-hero::before { animation: none; }
 }
